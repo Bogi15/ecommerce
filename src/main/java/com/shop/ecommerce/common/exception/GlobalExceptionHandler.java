@@ -1,6 +1,7 @@
 package com.shop.ecommerce.common.exception;
 
 import com.shop.ecommerce.payment.exception.InvalidWebhookException;
+import com.shop.ecommerce.storage.StorageUnavailableException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
@@ -51,6 +53,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "INVALID_WEBHOOK", "Invalid notification");
     }
 
+    @ExceptionHandler(StorageUnavailableException.class)
+    public ResponseEntity<ApiError> handleStorageUnavailable(StorageUnavailableException ex) {
+        log.warn("Image storage is unavailable", ex);
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "STORAGE_UNAVAILABLE",
+                "Image storage is unavailable, try again later");
+    }
+
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<ApiError> handleInvalidProperty(PropertyReferenceException ex) {
         return build(HttpStatus.BAD_REQUEST, "INVALID_PROPERTY", ex.getMessage());
@@ -82,6 +91,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .toList();
         ApiError body = ApiError.of(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", details);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ApiError body = ApiError.of(HttpStatus.CONTENT_TOO_LARGE, "PAYLOAD_TOO_LARGE", "Image must be at most 5 MB");
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(body);
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String code, String message) {
