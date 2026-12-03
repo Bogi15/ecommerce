@@ -13,6 +13,7 @@ import com.shop.ecommerce.catalog.entity.Category;
 import com.shop.ecommerce.catalog.entity.Product;
 import com.shop.ecommerce.catalog.repository.CategoryRepository;
 import com.shop.ecommerce.catalog.repository.ProductRepository;
+import com.shop.ecommerce.catalog.service.ProductImageService;
 import com.shop.ecommerce.catalog.service.ProductService;
 import com.shop.ecommerce.common.exception.ConflictException;
 import com.shop.ecommerce.common.exception.NotFoundException;
@@ -32,6 +33,9 @@ class ProductServiceTest {
 
     @Mock
     CategoryRepository categoryRepository;
+
+    @Mock
+    ProductImageService productImageService;
 
     @InjectMocks
     ProductService productService;

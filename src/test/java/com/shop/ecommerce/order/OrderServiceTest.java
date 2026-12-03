@@ -73,7 +73,7 @@ class OrderServiceTest {
         when(cartService.getCart(1L)).thenReturn(
                 new CartResponse(1L, List.of(cartItem), new BigDecimal("80.00"), "USD"));
         when(productService.getById(10L)).thenReturn(
-                new ProductResponse(10L, "LAP-1", "Laptop", null, new BigDecimal("50.00"), "USD", true, 1L));
+                new ProductResponse(10L, "LAP-1", "Laptop", null, new BigDecimal("50.00"), "USD", true, 1L, null));
     }
 
     @Test
