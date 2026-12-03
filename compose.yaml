@@ -25,6 +25,8 @@ services:
         required: false
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/shop
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     ports:
       - "8080:8080"
     depends_on:
