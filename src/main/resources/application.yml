@@ -11,6 +11,14 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    max-swallow-size: 50MB
 
 app:
   jwt:
@@ -25,6 +33,18 @@ app:
     stripe:
       secret-key: ${STRIPE_SECRET_KEY:}
       webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:8333}
+    public-endpoint: ${STORAGE_PUBLIC_ENDPOINT:http://localhost:8333}
+    region: ${STORAGE_REGION:us-east-1}
+    bucket: ${STORAGE_BUCKET:product-images}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    path-style: ${STORAGE_PATH_STYLE:true}
+    link-lifetime: ${STORAGE_LINK_LIFETIME:15m}
+  images:
+    max-size-bytes: 5242880
+    max-per-product: 8
 
 springdoc:
   api-docs:
