@@ -8,6 +8,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/catalog/002-create-products-table.yaml
   - include:
+      file: db/changelog/catalog/003-create-product-images-table.yaml
+  - include:
       file: db/changelog/inventory/001-create-inventory-tables.yaml
   - include:
       file: db/changelog/cart/001-create-cart-tables.yaml

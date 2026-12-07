@@ -11,9 +11,10 @@ public record ProductResponse(
         BigDecimal price,
         String currency,
         boolean active,
-        Long categoryId) {
+        Long categoryId,
+        String mainImageUrl) {
 
-    public static ProductResponse from(Product product) {
+    public static ProductResponse from(Product product, String mainImageUrl) {
         return new ProductResponse(
                 product.getId(),
                 product.getSku(),
@@ -22,6 +23,7 @@ public record ProductResponse(
                 product.getPrice(),
                 product.getCurrency(),
                 product.isActive(),
-                product.getCategory().getId());
+                product.getCategory().getId(),
+                mainImageUrl);
     }
 }

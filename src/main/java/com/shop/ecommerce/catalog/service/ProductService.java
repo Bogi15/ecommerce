@@ -9,6 +9,8 @@ import com.shop.ecommerce.catalog.repository.ProductRepository;
 import com.shop.ecommerce.common.dto.PageResponse;
 import com.shop.ecommerce.common.exception.ConflictException;
 import com.shop.ecommerce.common.exception.NotFoundException;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductImageService productImageService;
 
     @Transactional
     public ProductResponse create(ProductRequest request) {
@@ -36,7 +39,7 @@ public class ProductService {
         apply(product, request, sku, category);
         product.setActive(true);
 
-        return ProductResponse.from(productRepository.save(product));
+        return ProductResponse.from(productRepository.save(product), null);
     }
 
     @Transactional
@@ -51,7 +54,7 @@ public class ProductService {
 
         apply(product, request, sku, findCategory(request.categoryId()));
 
-        return ProductResponse.from(product);
+        return toResponse(product);
     }
 
     @Transactional
@@ -65,7 +68,7 @@ public class ProductService {
     public ProductResponse getById(Long id) {
         return productRepository.findById(id)
                 .filter(Product::isActive)
-                .map(ProductResponse::from)
+                .map(this::toResponse)
                 .orElseThrow(() -> new NotFoundException("Product not found: " + id));
     }
 
@@ -76,7 +79,16 @@ public class ProductService {
                 ? productRepository.findByActiveTrueAndNameContainingIgnoreCase(term, pageable)
                 : productRepository.findByActiveTrueAndCategoryIdAndNameContainingIgnoreCase(
                         categoryId, term, pageable);
-        return PageResponse.from(page, ProductResponse::from);
+        Map<Long, String> mainImageUrls = productImageService.mainImageUrls(
+                page.getContent().stream().map(Product::getId).toList());
+
+        return PageResponse.from(page,
+                product -> ProductResponse.from(product, mainImageUrls.get(product.getId())));
+    }
+
+    private ProductResponse toResponse(Product product) {
+        Map<Long, String> mainImageUrls = productImageService.mainImageUrls(List.of(product.getId()));
+        return ProductResponse.from(product, mainImageUrls.get(product.getId()));
     }
 
     private Category findCategory(Long categoryId) {

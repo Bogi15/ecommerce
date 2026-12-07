@@ -16,6 +16,18 @@ services:
       timeout: 5s
       retries: 10
 
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.56
+    container_name: shop-seaweedfs
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-}
+      S3_BUCKET: product-images
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - seaweed-data:/data
+
   app:
     build: .
     image: shop-app
@@ -24,12 +36,21 @@ services:
       - path: .env
         required: false
     environment:
+      STORAGE_ENDPOINT: http://seaweedfs:8333
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:8333
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
       DB_URL: jdbc:postgresql://postgres:5432/shop
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      seaweedfs:
+        condition: service_started
 
 volumes:
   pgdata:
+  seaweed-data:

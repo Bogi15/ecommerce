@@ -37,7 +37,7 @@ class CartServiceTest {
     CartService cartService;
 
     private ProductResponse product(Long id, String currency) {
-        return new ProductResponse(id, "SKU-" + id, "Product " + id, null, new BigDecimal("25.00"), currency, true, 1L);
+        return new ProductResponse(id, "SKU-" + id, "Product " + id, null, new BigDecimal("25.00"), currency, true, 1L, null);
     }
 
     private CartItem item(Long productId, int quantity, String currency) {
